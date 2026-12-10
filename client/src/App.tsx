@@ -26,6 +26,15 @@ function useReveal() {
   });
 }
 
+/** Looping CSS animations inside [data-anim] blocks pause while that block is off screen. */
+function usePauseOffscreen() {
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.toggleAttribute("data-visible", e.isIntersecting)));
+    document.querySelectorAll("[data-anim]").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
 /**
  * When to load the 3D printer. Laptops: once the page has loaded and the browser is idle.
  * Phones: on the first scroll or touch, or after a few quiet seconds, so the first screen stays fast.
@@ -46,7 +55,8 @@ function useStart3D() {
     const onEv = () => start();
     const cleanup = () => evs.forEach((e) => window.removeEventListener(e, onEv));
     evs.forEach((e) => window.addEventListener(e, onEv, { passive: true, once: true }));
-    const later = () => { if (!saveData) idle(start, touch ? 4000 : 1500); };
+    // phones: only after the visitor scrolls or touches (keeps the first screen fast); laptops: when idle
+    const later = () => { if (!saveData && !touch) idle(start, 1500); };
     if (document.readyState === "complete") later();
     else window.addEventListener("load", later, { once: true });
     return cleanup;
@@ -86,6 +96,7 @@ export default function App() {
   const floatAway = useFloatAway();
   const headerRef = useRef<HTMLElement>(null);
   useReveal();
+  usePauseOffscreen();
 
   // header gains a soft shadow once the page scrolls
   useEffect(() => {
@@ -126,7 +137,7 @@ export default function App() {
 
       <main id="top">
         {/* ---------- Hero ---------- */}
-        <section className="relative overflow-hidden pt-20">
+        <section data-anim className="relative overflow-hidden pt-20">
           {/* layered light: soft blue wash, dot grid fading out, two slow glows (glows only animate on larger screens) */}
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_80%_0%,#dceffd_0%,rgba(231,244,253,.6)_35%,#fff_70%)]" />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgba(19,153,236,0.14)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_75%)]" />
@@ -140,7 +151,7 @@ export default function App() {
               <h1 className="mt-5 font-display font-extrabold text-ink [font-size:clamp(2.6rem,1.6rem+4.6vw,4.9rem)] [letter-spacing:-0.045em] [line-height:0.98] motion-safe:animate-[lift-in_.7s_cubic-bezier(.2,.7,.2,1)_both]">
                 <span className="block">Custom 3D</span>
                 <span className="block">printing in</span>
-                <span className="block bg-gradient-to-r from-brand via-sky-400 to-brand bg-[length:200%_auto] bg-clip-text pb-1 text-transparent motion-safe:animate-[shine_7s_linear_infinite]">Thane West</span>
+                <span className="block bg-gradient-to-r from-brand via-sky-400 to-brand bg-[length:200%_auto] bg-clip-text pb-1 text-transparent md:motion-safe:animate-[shine_7s_linear_infinite]">Thane West</span>
               </h1>
               <p className="lede mt-6 max-w-xl">
                 Gifts, college projects and useful parts. Drop your 3D file to see it and get a rough price, or send us a photo of your idea.
@@ -187,10 +198,10 @@ export default function App() {
         <Faq />
 
         {/* ---------- Finale ---------- */}
-        <section className="px-3 py-20 sm:px-8 sm:py-28">
+        <section data-anim className="px-3 py-20 sm:px-8 sm:py-28">
           <div className="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-gradient-to-br from-brand via-[#0f8ad8] to-brand-deep px-6 py-16 text-center text-white sm:px-12 sm:py-24 [box-shadow:0_40px_100px_-40px_rgba(19,153,236,.8)]">
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgba(255,255,255,0.18)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(70%_70%_at_50%_40%,black,transparent)]" />
-            <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[70%] -translate-x-1/2 rounded-full bg-white/25 blur-3xl motion-safe:animate-[glow_6s_ease-in-out_infinite]" />
+            <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[70%] -translate-x-1/2 rounded-full bg-white/25 blur-3xl md:motion-safe:animate-[glow_6s_ease-in-out_infinite]" />
             <img src="/logo-icon.png" alt="" aria-hidden width={27} height={36} loading="lazy" className="relative mx-auto h-12 w-auto brightness-0 invert" />
             <h2 className="relative mx-auto mt-6 max-w-3xl font-display font-extrabold [font-size:clamp(2.2rem,1.4rem+3.6vw,4.2rem)] [letter-spacing:-0.04em] [line-height:1.02]">
               Have something in mind? <span className="text-white/80">Let’s print it.</span>

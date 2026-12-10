@@ -6,6 +6,8 @@ import Tilt from "./Tilt";
 const inr = (n: number) => n.toLocaleString("en-IN");
 const price = (i: GalleryItem) => (i.priceFrom != null ? `from ₹${inr(i.priceFrom)}` : "Price on WhatsApp");
 const alt = (i: GalleryItem) => `${i.title}, 3D printed by Buildit3D in Thane`;
+// every photo has a 480 px copy next to it (name-480.webp) for small slots
+const srcSet = (src: string) => `${src.replace(/\.webp$/, "-480.webp")} 480w, ${src} 900w`;
 const FILTERS: ("All" | GalleryItem["tag"])[] = ["All", "Gift", "College project", "Useful part"];
 const LABEL: Record<string, string> = { All: "All", Gift: "Gifts", "College project": "College projects", "Useful part": "Useful parts" };
 
@@ -56,15 +58,15 @@ export default function Gallery() {
                     ? `aspect-[4/3] ${feat.big ? "lg:aspect-auto lg:min-h-0 lg:flex-1" : "sm:aspect-[2/1]"}`
                     : "aspect-square w-24 shrink-0 rounded-2xl sm:w-full sm:rounded-none"}`}>
                     {item.image && (
-                      <img src={item.image} alt={alt(item)} loading="lazy" decoding="async" width={900} height={900}
+                      <img src={item.image} srcSet={srcSet(item.image)} sizes={featured ? "(min-width:1024px) 560px, 100vw" : "(min-width:1024px) 280px, (min-width:640px) 45vw, 96px"} alt={alt(item)} loading="lazy" decoding="async" width={900} height={900}
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
                     )}
-                    <span className="absolute left-3 top-3 hidden rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand shadow-sm backdrop-blur sm:inline-block">
+                    <span className="absolute left-3 top-3 hidden rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-strong shadow-sm backdrop-blur sm:inline-block">
                       {item.tag}
                     </span>
                   </div>
                   <figcaption className={`min-w-0 ${featured ? "p-5 sm:p-6" : "py-1 pr-2 sm:p-5"}`}>
-                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand sm:hidden">{item.tag}</span>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-strong sm:hidden">{item.tag}</span>
                     <p className={`font-display font-bold leading-snug tracking-tight ${featured ? "text-xl sm:text-2xl" : "text-[17px]"}`}>{item.title}</p>
                     <p className="mt-1 text-[15px] leading-relaxed text-mute">{item.caption}</p>
                     <p className="mt-2 text-[15px] font-semibold text-ink sm:mt-3">{price(item)}</p>
@@ -85,10 +87,10 @@ export function WorkStrip() {
   const pick = ["Ganesha bust", "Hotel floor-plan model", "Drone casing", "Cactus planter", "Robot car body", "Number plates"];
   const items = pick.map((t) => GALLERY.find((g) => g.title === t)!).filter(Boolean);
   return (
-    <div className="relative lg:hidden" aria-label="Some of our prints">
+    <section className="relative lg:hidden" aria-label="Some of our prints">
       <div className="flex items-baseline justify-between px-5 sm:px-8">
         <p className="font-display text-lg font-bold tracking-tight">Real prints from our shop</p>
-        <a href="#gallery" className="inline-flex items-center gap-1 text-[15px] font-semibold text-brand">
+        <a href="#gallery" className="inline-flex items-center gap-1 text-[15px] font-semibold text-brand-strong">
           See all {GALLERY.length} <ArrowRight className="h-4 w-4" />
         </a>
       </div>
@@ -97,7 +99,7 @@ export function WorkStrip() {
           <li key={item.title} className="w-[42%] shrink-0 snap-start sm:w-[30%]">
             <a href="#gallery" className="card group block overflow-hidden rounded-2xl active:scale-[0.98] transition-transform">
               <div className="relative aspect-[4/5] overflow-hidden bg-soft">
-                <img src={item.image!} alt={alt(item)} loading="lazy" decoding="async" width={900} height={900} className="absolute inset-0 h-full w-full object-cover" />
+                <img src={item.image!} srcSet={srcSet(item.image!)} sizes="(min-width:640px) 30vw, 42vw" alt={alt(item)} loading="lazy" decoding="async" width={900} height={900} className="absolute inset-0 h-full w-full object-cover" />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/75 via-ink/30 to-transparent p-3 pt-10">
                   <p className="text-[15px] font-semibold leading-tight text-white">{item.title}</p>
                 </div>
@@ -112,6 +114,6 @@ export function WorkStrip() {
           </a>
         </li>
       </ul>
-    </div>
+    </section>
   );
 }

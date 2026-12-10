@@ -24,7 +24,7 @@ export default function Reviews() {
             <li key={r.name} className="reveal w-[85%] shrink-0 snap-start sm:w-auto" style={{ ["--d" as string]: `${i * 60}ms` }}>
               <figure className="card card-lift relative flex h-full flex-col p-6 sm:p-8">
                 <span aria-hidden className="pointer-events-none absolute right-6 top-2 font-display text-[88px] font-extrabold leading-none text-brand/10">“</span>
-                <span className="flex" aria-label="5 out of 5 stars">{[0, 1, 2, 3, 4].map((k) => <Star key={k} className="h-4 w-4 fill-amber-400 text-amber-400" />)}</span>
+                <span className="flex" role="img" aria-label="5 out of 5 stars">{[0, 1, 2, 3, 4].map((k) => <Star key={k} className="h-4 w-4 fill-amber-400 text-amber-400" />)}</span>
                 <blockquote className="mt-4 flex-1 text-[17px] leading-relaxed text-ink/85">{r.text}</blockquote>
                 <figcaption className="mt-6 flex items-center gap-3">
                   <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-sky-400 font-display font-bold text-white">{r.name[0]}</span>

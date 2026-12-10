@@ -24,7 +24,7 @@ body {
   }
   .btn-wa { @apply btn bg-wa text-white shadow-[0_10px_24px_-12px_rgba(31,168,85,0.8)] hover:bg-wa-dark focus-visible:ring-wa/30; }
   .btn-brand {
-    @apply btn bg-brand text-white hover:bg-brand-deep focus-visible:ring-brand/30;
+    @apply btn bg-brand-strong text-white hover:bg-brand-ink focus-visible:ring-brand/30;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 1px 2px rgba(6,58,94,.18), 0 12px 28px -12px rgba(19,153,236,.75);
   }
   .btn-brand:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 4px rgba(6,58,94,.18), 0 18px 36px -14px rgba(19,153,236,.85); }
@@ -36,7 +36,7 @@ body {
 
   /* Rhythm: every section shares the same width and vertical spacing */
   .section { @apply mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28; }
-  .eyebrow { @apply inline-flex items-center gap-2 font-display text-[12px] font-bold uppercase tracking-[0.2em] text-brand; }
+  .eyebrow { @apply inline-flex items-center gap-2 font-display text-[12px] font-bold uppercase tracking-[0.2em] text-brand-strong; }
   .eyebrow::before { content: ""; @apply h-px w-6 bg-brand/60; }
   .h2 {
     @apply font-display font-extrabold text-ink;
@@ -75,6 +75,9 @@ select.field { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes spin3d { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(-24deg) rotateY(360deg); } }
 @keyframes glow { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: .85; transform: scale(1.06); } }
+
+/* looping animations rest while their block is off screen (set by usePauseOffscreen) */
+html.js [data-anim]:not([data-visible]), html.js [data-anim]:not([data-visible]) * { animation-play-state: paused !important; }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

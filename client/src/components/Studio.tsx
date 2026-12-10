@@ -23,7 +23,7 @@ function niceDate(iso: string) {
 
 export default function Studio({ path, setPath }: { path: Path; setPath: (p: Path) => void }) {
   return (
-    <div id="studio" className="scroll-mt-24 overflow-hidden rounded-[28px] border border-white/80 bg-white/90 ring-1 ring-line/70 backdrop-blur-xl [box-shadow:0_1px_2px_rgba(6,58,94,.06),0_24px_48px_-24px_rgba(6,58,94,.22),0_60px_120px_-60px_rgba(19,153,236,.45)]">
+    <div id="studio" data-anim className="scroll-mt-24 overflow-hidden rounded-[28px] border border-white/80 bg-white ring-1 ring-line/70 [box-shadow:0_1px_2px_rgba(6,58,94,.06),0_24px_48px_-24px_rgba(6,58,94,.22),0_60px_120px_-60px_rgba(19,153,236,.45)]">
       <div className="grid grid-cols-2 border-b border-line text-[15px] font-semibold" role="tablist">
         {([["file", "I have a 3D file", "3D file", FileBox], ["photo", "I have a photo or idea", "Photo or idea", Camera]] as const).map(([p, label, short, Icon]) => (
           <button
@@ -31,7 +31,7 @@ export default function Studio({ path, setPath }: { path: Path; setPath: (p: Pat
             role="tab"
             aria-selected={path === p}
             onClick={() => setPath(p)}
-            className={`relative flex items-center justify-center gap-2 px-3 py-4 transition ${path === p ? "text-brand" : "text-mute hover:text-ink"}`}
+            className={`relative flex items-center justify-center gap-2 px-3 py-4 transition ${path === p ? "text-brand-strong" : "text-mute hover:text-ink"}`}
           >
             <Icon className="h-4 w-4 shrink-0" /> <span className="hidden sm:inline">{label}</span><span className="sm:hidden">{short}</span>
             <span className={`absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-brand transition ${path === p ? "opacity-100" : "opacity-0"}`} />
@@ -191,7 +191,7 @@ function FilePath() {
               <div>
                 <div className="flex items-baseline justify-between">
                   <span className="label">Size</span>
-                  <span className="text-sm font-semibold text-brand">{scale}%</span>
+                  <span className="text-sm font-semibold text-brand-strong">{scale}%</span>
                 </div>
                 <input type="range" min={25} max={300} step={5} value={scale} onChange={(e) => setScale(+e.target.value)} className="w-full accent-[#1399ec]" aria-label="Scale" />
                 <span className="help">Want it bigger or smaller? Slide to change the size.</span>

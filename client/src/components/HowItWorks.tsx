@@ -38,7 +38,7 @@ export default function HowItWorks() {
                 <Icon className="h-5 w-5" />
               </span>
               <div className="md:mt-5">
-                <p className="font-display text-lg font-bold"><span className="text-brand">0{i + 1}</span> {t}</p>
+                <p className="font-display text-lg font-bold"><span className="text-brand-strong">0{i + 1}</span> {t}</p>
                 <p className="mt-1 text-base leading-relaxed text-mute">{d}</p>
               </div>
             </li>
