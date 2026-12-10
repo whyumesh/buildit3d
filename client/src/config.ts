@@ -14,7 +14,7 @@ export const SHOP = {
   postcode: "400606",
   geo: [19.2083701, 72.9541467] as [number, number],
   googleRating: "5.0",
-  googleReviews: 38,
+  googleReviews: "40+", // a floor that stays true as reviews grow (42 on 2026-12-10)
 };
 
 export const telLink = `tel:+${SHOP.phoneIntl}`;
