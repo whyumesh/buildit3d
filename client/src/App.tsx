@@ -220,7 +220,7 @@ export default function App() {
           <div>
             <p className="flex items-center gap-2">
               <img src="/logo-icon.png" alt="Buildit3D" width={24} height={32} loading="lazy" className="h-8 w-auto" />
-              <Wordmark className="text-lg text-ink" />
+              <Wordmark className="text-lg text-ink" strong />
             </p>
             <p className="mt-4 max-w-sm leading-relaxed">Custom 3D printing in {SHOP.area}: gifts, college projects and useful parts.</p>
           </div>
@@ -251,10 +251,10 @@ export default function App() {
 }
 
 /** "BUILDIT3D" in the logo's style: bold black with "3D" in brand blue. The logo image carries the name for screen readers. */
-function Wordmark({ className = "" }: { className?: string }) {
+function Wordmark({ className = "", strong = false }: { className?: string; strong?: boolean }) {
   return (
     <span aria-hidden className={`font-display font-extrabold uppercase tracking-tight ${className}`}>
-      Buildit<span className="text-brand">3D</span>
+      Buildit<span className={strong ? "text-brand-strong" : "text-brand"}>3D</span>
     </span>
   );
 }
