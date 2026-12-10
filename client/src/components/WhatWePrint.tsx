@@ -11,20 +11,24 @@ export default function WhatWePrint() {
   return (
     <section id="services" className="scroll-mt-16">
       <div className="section">
+        <div className="reveal">
         <p className="eyebrow">What we print</p>
         <h2 className="h2 mt-4 max-w-3xl">3D printing service in Thane for gifts, projects and parts</h2>
-        <p className="mt-4 max-w-2xl leading-relaxed text-mute">
+        <p className="lede mt-4 max-w-2xl">
           Buildit3D is a 3D printing shop in Thane West. Customers come to us from across Thane and Mumbai: pick up from the shop,
           or we book a Porter or Borzo delivery to you. No 3D file? We design it from your photo or sketch.
         </p>
+        </div>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {GROUPS.map(({ icon: Icon, h, items }, i) => (
-            <div key={h} className="reveal rounded-3xl border border-line bg-white p-7 transition hover:-translate-y-1 hover:shadow-[0_24px_60px_-30px_rgba(19,153,236,0.5)]" style={{ transitionDelay: `${i * 80}ms` }}>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand"><Icon className="h-6 w-6" /></span>
+            <div key={h} className="reveal" style={{ ["--d" as string]: `${i * 70}ms` }}>
+            <div className="card card-lift h-full p-7">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-soft to-white text-brand ring-1 ring-brand/15"><Icon className="h-6 w-6" /></span>
               <h3 className="mt-5 font-display text-xl font-bold tracking-tight">{h}</h3>
-              <ul className="mt-4 space-y-2 text-[15px] text-ink/75">
+              <ul className="mt-4 space-y-2.5 text-base text-ink/75">
                 {items.map((t) => <li key={t} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />{t}</li>)}
               </ul>
+            </div>
             </div>
           ))}
         </div>

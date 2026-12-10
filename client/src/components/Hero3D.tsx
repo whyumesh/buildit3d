@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 /**
  * Hero: our own designs printing themselves on a 3D print bed.
@@ -60,7 +61,7 @@ function printedMaterial(color: number, planes: THREE.Plane[]) {
   return m;
 }
 
-export default function Hero3D({ className = "" }: { className?: string }) {
+export default function Hero3D({ className = "", onReady }: { className?: string; onReady?: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   const [label, setLabel] = useState(ITEMS[0].label);
   const [ready, setReady] = useState(false);
@@ -84,11 +85,19 @@ export default function Hero3D({ className = "" }: { className?: string }) {
     camera.up.set(0, 0, 1);
     camera.position.set(200, -250, 170);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xd6ecfb, 1.5));
-    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    // Soft studio light. Laptops also get a light-box environment for gentle reflections (skipped on phones).
+    if (!touch) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.55;
+      pmrem.dispose();
+    }
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd6ecfb, touch ? 1.5 : 1.05));
+    const key = new THREE.DirectionalLight(0xffffff, touch ? 2.2 : 1.9);
     key.position.set(120, -160, 260);
     key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.mapSize.setScalar(touch ? 512 : 1024);
+    key.shadow.radius = 4;
     Object.assign(key.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, near: 10, far: 700 });
     scene.add(key);
     const rim = new THREE.DirectionalLight(0x8fd0ff, 1.4);
@@ -212,6 +221,18 @@ export default function Hero3D({ className = "" }: { className?: string }) {
     controls.addEventListener("start", () => { controls.autoRotate = false; clearTimeout(idleTimer); });
     controls.addEventListener("end", () => { idleTimer = window.setTimeout(() => (controls.autoRotate = !reduce), 2500); });
 
+    // What we actually render from: the orbit camera, nudged by the mouse (laptops) and by scrolling.
+    const view = new THREE.PerspectiveCamera(32, 1, 1, 3000);
+    view.up.set(0, 0, 1);
+    const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      ptr.tx = (e.clientX / window.innerWidth) * 2 - 1;
+      ptr.ty = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    if (!reduce) window.addEventListener("pointermove", onPointer, { passive: true });
+    const zAxis = new THREE.Vector3(0, 0, 1);
+
     const resize = () => {
       const { width, height } = el.getBoundingClientRect();
       renderer.setSize(width, height, false);
@@ -224,6 +245,8 @@ export default function Hero3D({ className = "" }: { className?: string }) {
       const d = Math.max(165 / Math.tan(hz), 125 / Math.tan(v)) * 1.08;
       camera.position.sub(controls.target).setLength(d).add(controls.target);
       camera.updateProjectionMatrix();
+      view.aspect = camera.aspect;
+      view.updateProjectionMatrix();
     };
     const ro = new ResizeObserver(resize);
     ro.observe(el);
@@ -270,7 +293,15 @@ export default function Hero3D({ className = "" }: { className?: string }) {
         mesh.position.z = 0;
       }
       controls.update();
-      renderer.render(scene, camera);
+      // gentle parallax: ease toward the mouse, lift a little as the hero scrolls away
+      ptr.x += (ptr.tx - ptr.x) * 0.05;
+      ptr.y += (ptr.ty - ptr.y) * 0.05;
+      const scrollLift = reduce ? 0 : Math.min(window.scrollY / window.innerHeight, 1);
+      view.position.copy(camera.position).sub(controls.target).applyAxisAngle(zAxis, ptr.x * 0.14);
+      view.position.z += -ptr.y * 22 + scrollLift * 45;
+      view.position.add(controls.target);
+      view.lookAt(controls.target);
+      renderer.render(scene, view);
     };
 
     let cancelled = false;
@@ -279,6 +310,7 @@ export default function Hero3D({ className = "" }: { className?: string }) {
       models.push(...list);
       show(0);
       setReady(true);
+      onReady?.();
       raf = requestAnimationFrame(tick);
     });
 
@@ -286,6 +318,7 @@ export default function Hero3D({ className = "" }: { className?: string }) {
       cancelled = true;
       cancelAnimationFrame(raf);
       clearTimeout(idleTimer);
+      window.removeEventListener("pointermove", onPointer);
       ro.disconnect();
       io.disconnect();
       controls.dispose();
@@ -295,9 +328,9 @@ export default function Hero3D({ className = "" }: { className?: string }) {
   }, []);
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={className || "relative"}>
       <div ref={host} className={`h-full w-full transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"} md:cursor-grab md:active:cursor-grabbing`} />
-      <div className={`pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-white/85 px-4 py-2 text-xs font-medium shadow-sm backdrop-blur transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}>
+      <div className={`pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white/80 bg-white/80 px-4 py-2 text-[13px] font-medium shadow-[0_8px_24px_-12px_rgba(6,58,94,.35)] backdrop-blur-xl transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}>
         <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-brand" /></span>
         Printing: {label}
       </div>

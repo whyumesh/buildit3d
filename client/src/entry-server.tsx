@@ -34,7 +34,16 @@ export function jsonLd() {
     },
     geo: { "@type": "GeoCoordinates", latitude: SHOP.geo[0], longitude: SHOP.geo[1] },
     hasMap: SHOP.mapsUrl,
-    sameAs: [SHOP.mapsUrl],
+    sameAs: [SHOP.mapsUrl, SHOP.instagram],
+    // "Open 24 hours, every day" (Soham, 2026-12-10; same as the Google Business Profile)
+    openingHoursSpecification: [{
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      opens: "00:00",
+      closes: "23:59",
+    }],
+    // No aggregateRating on purpose: Google treats a business marking up its own Google rating as
+    // self-serving review markup. The 5.0 rating is shown on the page instead.
     areaServed: ["Thane", "Mumbai"],
     priceRange: "₹₹",
     knowsAbout: ["3D printing", "FDM printing", "PLA", "PETG", "ABS", "3D design", "custom gifts", "prototypes"],

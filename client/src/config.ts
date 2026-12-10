@@ -15,7 +15,21 @@ export const SHOP = {
   geo: [19.2083701, 72.9541467] as [number, number],
   googleRating: "5.0",
   googleReviews: "40+", // a floor that stays true as reviews grow (42 on 2026-12-10)
+  // Confirmed by Soham 2026-12-10 (same as the Google Business Profile)
+  addressLine: "Ahinsa Marg, Yashodhan Nagar, Thane West, Thane, Maharashtra 400606",
+  hoursText: "Open 24 hours, every day",
+  instagram: "https://www.instagram.com/build_it3d/",
+  instagramHandle: "@build_it3d",
 };
+
+// Real Google reviews, chosen by Soham (2026-12-10). Words are the reviewers' own; "…" marks a cut.
+// First names only. Do not edit the wording.
+export const REVIEWS = [
+  { name: "Vinod", about: "Custom truck model", text: "The final model turned out even better than I had expected. … my son absolutely loved it. … They were patient and willing to go through multiple iterations to get the design right." },
+  { name: "Charvi", about: "Final-year project", text: "Went to them for my final year project and I didn't know much about 3D printing they helped me choose the correct dimensions, very prompt response, very helpful and reasonable price, would definitely recommend!" },
+  { name: "Suveer", about: "Custom print", text: "Literally delivered pure perfection in 1-2 days. … You can tell they actually care about getting the details right instead of just rushing prints out the door." },
+  { name: "Gayatri", about: "Gift for her son", text: "Loved this 3D printed gift I purchased for my son … Most recommended 3D printing service in Thane." },
+];
 
 export const telLink = `tel:+${SHOP.phoneIntl}`;
 export const waLink = (text?: string) =>

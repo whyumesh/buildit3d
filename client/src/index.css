@@ -2,33 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
-html { scroll-behavior: smooth; }
-body { @apply bg-white text-ink antialiased; }
+/* ---------- Base ---------- */
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body {
+  @apply bg-white text-ink antialiased;
+  font-size: 1rem;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv11", "ss01";
+}
 [lang="mr"], [lang="hi"] { font-family: "Noto Sans Devanagari", Inter, system-ui, sans-serif; letter-spacing: 0; }
 ::selection { background: #1399ec33; }
+:focus-visible { outline: 3px solid #1399ec; outline-offset: 3px; border-radius: 10px; }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-semibold transition duration-200 focus:outline-none focus-visible:ring-4; }
-  .btn-wa { @apply btn bg-wa text-white hover:bg-wa-dark focus-visible:ring-wa/30; }
-  .btn-brand { @apply btn bg-brand text-white shadow-[0_8px_24px_-8px_rgba(19,153,236,0.6)] hover:bg-brand-deep focus-visible:ring-brand/30; }
-  .btn-ghost { @apply btn border border-line bg-white text-ink hover:border-ink/30 focus-visible:ring-brand/20; }
+  /* Buttons: lift on hover, press in on tap */
+  .btn {
+    @apply inline-flex min-h-[48px] select-none items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold
+      transition-[transform,box-shadow,background-color,border-color,color] duration-200 ease-out
+      hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus:outline-none focus-visible:ring-4;
+  }
+  .btn-wa { @apply btn bg-wa text-white shadow-[0_10px_24px_-12px_rgba(31,168,85,0.8)] hover:bg-wa-dark focus-visible:ring-wa/30; }
+  .btn-brand {
+    @apply btn bg-brand text-white hover:bg-brand-deep focus-visible:ring-brand/30;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 1px 2px rgba(6,58,94,.18), 0 12px 28px -12px rgba(19,153,236,.75);
+  }
+  .btn-brand:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 4px rgba(6,58,94,.18), 0 18px 36px -14px rgba(19,153,236,.85); }
+  .btn-ghost { @apply btn border border-line bg-white/80 text-ink backdrop-blur hover:border-ink/25 hover:bg-white focus-visible:ring-brand/20; box-shadow: 0 1px 2px rgba(6,58,94,.06); }
+
   .field { @apply block w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink placeholder:text-mute/60 transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15; }
   .label { @apply mb-1.5 block text-sm font-semibold text-ink; }
-  .help { @apply mt-1.5 block text-xs text-mute; }
+  .help { @apply mt-1.5 block text-sm text-mute; }
+
+  /* Rhythm: every section shares the same width and vertical spacing */
   .section { @apply mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28; }
-  .eyebrow { @apply font-display text-xs font-bold uppercase tracking-[0.18em] text-brand; }
-  .h2 { @apply font-display text-3xl font-extrabold tracking-tightest sm:text-5xl; }
+  .eyebrow { @apply inline-flex items-center gap-2 font-display text-[12px] font-bold uppercase tracking-[0.2em] text-brand; }
+  .eyebrow::before { content: ""; @apply h-px w-6 bg-brand/60; }
+  .h2 {
+    @apply font-display font-extrabold text-ink;
+    font-size: clamp(2rem, 1.35rem + 2.6vw, 3.35rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+  .lede { @apply text-[17px] leading-relaxed text-mute sm:text-lg; }
+
+  /* Surfaces: soft layered shadows, never one hard drop shadow */
+  .card {
+    @apply rounded-3xl border border-line/80 bg-white;
+    box-shadow: 0 1px 1px rgba(6,58,94,.04), 0 2px 6px -2px rgba(6,58,94,.06), 0 18px 40px -26px rgba(6,58,94,.28);
+  }
+  .card-lift { @apply transition-[transform,box-shadow] duration-300 ease-out; }
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 1px 1px rgba(6,58,94,.04), 0 8px 16px -8px rgba(6,58,94,.12), 0 30px 60px -28px rgba(19,153,236,.45);
+  }
+  .glass { @apply border border-white/70 bg-white/70 backdrop-blur-xl backdrop-saturate-150; }
+  .chip { @apply min-h-[40px] rounded-full border px-4 py-2 text-[15px] font-medium transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.96]; }
 }
 
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
-.reveal.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+/* ---------- Scroll reveal: starts early, quick, small move ---------- */
+/* Only hidden when JavaScript runs (html.js), so the page is never blank without it. */
+html.js .reveal { opacity: 0; transform: translateY(10px); transition: opacity .45s ease-out, transform .55s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+html.js .reveal.in { opacity: 1; transform: none; }
 
 select.field { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235a6170' stroke-width='1.6'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
 
-@keyframes rise { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+/* Hero entrance: a short slide only. The text is visible from the first frame (good for speed scores). */
+@keyframes lift-in { from { transform: translateY(14px); } to { transform: none; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes float { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-40px,30px) scale(1.08); } }
 @keyframes shine { to { background-position: 200% center; } }
 @keyframes marquee { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
 @keyframes spin3d { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(-24deg) rotateY(360deg); } }
+@keyframes glow { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: .85; transform: scale(1.06); } }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  html.js .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
