@@ -3,8 +3,9 @@
   Cache-Control: public, max-age=31536000, immutable
 /models/*
   Cache-Control: public, max-age=2592000
+# gallery photos refresh within a day, so new photos (e.g. a reshoot) reach returning visitors quickly
 /gallery/*
-  Cache-Control: public, max-age=2592000
+  Cache-Control: public, max-age=86400
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
