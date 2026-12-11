@@ -12,7 +12,7 @@ export default function Marquee() {
     </span>
   ));
   return (
-    <div className="relative mt-6 overflow-hidden border-y border-line bg-white/70 py-5 backdrop-blur [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]" aria-hidden>
+    <div data-anim className="relative mt-6 overflow-hidden border-y border-line bg-white/70 py-5 backdrop-blur [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]" aria-hidden>
       <div className="flex w-max animate-[marquee_40s_linear_infinite] gap-6 motion-reduce:animate-none">
         {row}
         {row}

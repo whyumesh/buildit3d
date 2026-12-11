@@ -10,7 +10,7 @@ export default {
         mute: "#5a6170",
         line: "#e5e8ee",
         soft: "#f4f7fb",
-        brand: { DEFAULT: "#1399ec", deep: "#0a7cc6", soft: "#e7f4fd", ink: "#063a5e" },
+        brand: { DEFAULT: "#1399ec", deep: "#0a7cc6", strong: "#0a6fb3", soft: "#e7f4fd", ink: "#063a5e" }, // strong: same blue, deeper, for small text (5.4:1 on white)
         wa: { DEFAULT: "#1fa855", dark: "#178a45" },
       },
       fontFamily: {

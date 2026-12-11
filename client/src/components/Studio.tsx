@@ -23,15 +23,15 @@ function niceDate(iso: string) {
 
 export default function Studio({ path, setPath }: { path: Path; setPath: (p: Path) => void }) {
   return (
-    <div id="studio" className="scroll-mt-24 overflow-hidden rounded-[28px] border border-line bg-white shadow-[0_40px_90px_-40px_rgba(6,58,94,0.35)]">
-      <div className="grid grid-cols-2 border-b border-line text-sm font-semibold" role="tablist">
+    <div id="studio" data-anim className="scroll-mt-24 overflow-hidden rounded-[28px] border border-white/80 bg-white ring-1 ring-line/70 [box-shadow:0_1px_2px_rgba(6,58,94,.06),0_24px_48px_-24px_rgba(6,58,94,.22),0_60px_120px_-60px_rgba(19,153,236,.45)]">
+      <div className="grid grid-cols-2 border-b border-line text-[15px] font-semibold" role="tablist">
         {([["file", "I have a 3D file", "3D file", FileBox], ["photo", "I have a photo or idea", "Photo or idea", Camera]] as const).map(([p, label, short, Icon]) => (
           <button
             key={p}
             role="tab"
             aria-selected={path === p}
             onClick={() => setPath(p)}
-            className={`relative flex items-center justify-center gap-2 px-3 py-4 transition ${path === p ? "text-brand" : "text-mute hover:text-ink"}`}
+            className={`relative flex items-center justify-center gap-2 px-3 py-4 transition ${path === p ? "text-brand-strong" : "text-mute hover:text-ink"}`}
           >
             <Icon className="h-4 w-4 shrink-0" /> <span className="hidden sm:inline">{label}</span><span className="sm:hidden">{short}</span>
             <span className={`absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-brand transition ${path === p ? "opacity-100" : "opacity-0"}`} />
@@ -39,6 +39,11 @@ export default function Studio({ path, setPath }: { path: Path; setPath: (p: Pat
         ))}
       </div>
       {path === "file" ? <FilePath /> : <PhotoPath />}
+      {/* Marathi / Hindi: same words as before, now a quiet strip inside the card */}
+      <div className="grid gap-1 border-t border-brand/10 bg-gradient-to-r from-brand-soft/80 via-brand-soft/40 to-white px-5 py-4 text-[15px] leading-snug text-ink/75 sm:grid-cols-2 sm:gap-6 sm:px-7">
+        <p lang="mr">फोटो पाठवा किंवा फाईल. तुमची वस्तू आम्ही <span className="font-semibold text-brand-ink">3D प्रिंट करून</span> देतो.</p>
+        <p lang="hi">फोटो भेजिए या फाइल. आपकी चीज़ हम <span className="font-semibold text-brand-ink">3D प्रिंट करके</span> देंगे।</p>
+      </div>
     </div>
   );
 }
@@ -186,7 +191,7 @@ function FilePath() {
               <div>
                 <div className="flex items-baseline justify-between">
                   <span className="label">Size</span>
-                  <span className="text-sm font-semibold text-brand">{scale}%</span>
+                  <span className="text-sm font-semibold text-brand-strong">{scale}%</span>
                 </div>
                 <input type="range" min={25} max={300} step={5} value={scale} onChange={(e) => setScale(+e.target.value)} className="w-full accent-[#1399ec]" aria-label="Scale" />
                 <span className="help">Want it bigger or smaller? Slide to change the size.</span>
@@ -252,7 +257,7 @@ function FilePath() {
             <label className="block"><span className="label">Notes <span className="font-normal text-mute">(optional)</span></span>
               <textarea className="field" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="How you will use it, anything special" />
             </label>
-            <button type="submit" className="btn-wa w-full text-base"><MessageCircle className="h-5 w-5" /> Send on WhatsApp</button>
+            <button type="submit" data-wa-avoid className="btn-wa w-full text-base"><MessageCircle className="h-5 w-5" /> Send on WhatsApp</button>
             <p className="text-center text-xs text-mute">Opens WhatsApp with these details. Nothing is saved on this website.</p>
           </form>
         )}
@@ -343,7 +348,7 @@ function PhotoPath() {
       <label className="block"><span className="label">Your name</span>
         <input className="field" required value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
       </label>
-      <button type="submit" className="btn-wa w-full text-base"><MessageCircle className="h-5 w-5" /> Send on WhatsApp</button>
+      <button type="submit" data-wa-avoid className="btn-wa w-full text-base"><MessageCircle className="h-5 w-5" /> Send on WhatsApp</button>
       <p className="text-center text-xs text-mute">No instant price for ideas: we look first, then reply with a price on WhatsApp.</p>
     </form>
   );

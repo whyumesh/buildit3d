@@ -31,7 +31,7 @@ export default function PrintAnimation({ className = "" }: { className?: string 
     let w = 0, h = 0, dpr = 1;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const r = canvas.getBoundingClientRect();
       w = r.width; h = r.height;
       canvas.width = Math.round(w * dpr);
@@ -67,9 +67,18 @@ export default function PrintAnimation({ className = "" }: { className?: string 
       return out;
     };
 
+    // Finished layers are drawn once onto a cached canvas; each frame only adds the current layer and the nozzle.
+    const cache = document.createElement("canvas");
+    const cctx = cache.getContext("2d")!;
+    let cachedShape = -1, cachedLayers = 0, cachedW = 0;
+    let last = 0;
+    const FRAME_MS = 1000 / 24;
+
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
       if (!visible && !reduce) return;
+      if (now - last < FRAME_MS && !reduce) return;
+      last = now;
       const s = SHAPES[shapeIdx];
       const buildMs = s.layers * LAYER_MS;
       let t = reduce ? buildMs + 1 : now - start;
@@ -82,55 +91,58 @@ export default function PrintAnimation({ className = "" }: { className?: string 
       const done = Math.floor(progress);
       const frac = progress - done;
 
-      ctx.clearRect(0, 0, w, h);
       const size = Math.min(w, h);
       const cx = w / 2, base = h * 0.8;
       const R = size * 0.27;
       const tilt = 0.5; // ellipse squash = viewing angle
       const height = size * 0.52 * (s.tall ?? 1);
       const layerH = height / s.layers;
-
-      // print bed: faint dot grid ellipse
-      ctx.fillStyle = "rgba(10,10,10,0.13)";
-      for (let gx = -8; gx <= 8; gx++) for (let gy = -8; gy <= 8; gy++) {
-        const px = gx / 8, py = gy / 8;
-        if (px * px + py * py > 1) continue;
-        ctx.beginPath();
-        ctx.arc(cx + px * R * 1.7, base + py * R * 1.7 * tilt + layerH, 1, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
       const project = (x: number, y: number, layer: number): [number, number] => [cx + x, base + y * tilt - layer * layerH];
 
-      const drawLayer = (layer: number, upto: number, alpha: number, width: number) => {
+      const drawLayer = (c: CanvasRenderingContext2D, layer: number, upto: number, alpha: number, width: number) => {
         const p = pts(s, layer, R);
-        const last = Math.max(1, Math.floor(upto * (p.length - 1)));
+        const lastI = Math.max(1, Math.floor(upto * (p.length - 1)));
         for (const pass of ["back", "front"] as const) {
-          ctx.beginPath();
+          c.beginPath();
           let pen = false;
-          for (let i = 0; i <= last; i++) {
+          for (let i = 0; i <= lastI; i++) {
             const [x, y] = p[i];
             const isFront = y >= 0;
             if ((pass === "front") !== isFront) { pen = false; continue; }
             const [sx, sy] = project(x, y, layer);
-            if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy);
+            if (!pen) { c.moveTo(sx, sy); pen = true; } else c.lineTo(sx, sy);
           }
-          const a = (pass === "front" ? alpha : alpha * 0.22) * fade;
-          ctx.strokeStyle = `rgba(${BLUE[0]},${BLUE[1]},${BLUE[2]},${a})`;
-          ctx.lineWidth = width;
-          ctx.stroke();
+          const a = pass === "front" ? alpha : alpha * 0.22;
+          c.strokeStyle = `rgba(${BLUE[0]},${BLUE[1]},${BLUE[2]},${a})`;
+          c.lineWidth = width;
+          c.stroke();
         }
-        return p[last];
+        return p[lastI];
       };
 
-      for (let L = 0; L < done; L++) {
-        const age = done - L;
-        const alpha = 0.45 + 0.5 * Math.max(0, 1 - age / 40); // newer layers glow a little more
-        drawLayer(L, 1, alpha, 1.1);
+      // (re)start the cache for a new shape or a new canvas size: bed dots only
+      if (cachedShape !== shapeIdx || cachedW !== canvas.width || done < cachedLayers) {
+        cache.width = canvas.width; cache.height = canvas.height;
+        cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cctx.fillStyle = "rgba(10,10,10,0.13)";
+        for (let gx = -8; gx <= 8; gx++) for (let gy = -8; gy <= 8; gy++) {
+          const px = gx / 8, py = gy / 8;
+          if (px * px + py * py > 1) continue;
+          cctx.beginPath();
+          cctx.arc(cx + px * R * 1.7, base + py * R * 1.7 * tilt + layerH, 1, 0, Math.PI * 2);
+          cctx.fill();
+        }
+        cachedShape = shapeIdx; cachedLayers = 0; cachedW = canvas.width;
       }
+      while (cachedLayers < done) drawLayer(cctx, cachedLayers++, 1, 0.75, 1.1);
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = fade;
+      ctx.drawImage(cache, 0, 0, w, h);
+      ctx.globalAlpha = 1;
 
       if (done < s.layers && !reduce) {
-        const tip = drawLayer(done, frac, 1, 1.6);
+        const tip = drawLayer(ctx, done, frac, 1, 1.6);
         const [nx, ny] = project(tip[0], tip[1], done);
         // soft glow where the plastic comes out
         const g = ctx.createRadialGradient(nx, ny, 0, nx, ny, 18);
