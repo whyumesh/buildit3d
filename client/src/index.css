@@ -35,7 +35,7 @@ body {
   .help { @apply mt-1.5 block text-sm text-mute; }
 
   /* Rhythm: every section shares the same width and vertical spacing */
-  .section { @apply mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28; }
+  .section { @apply mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24; }
   .eyebrow { @apply inline-flex items-center gap-2 font-display text-[12px] font-bold uppercase tracking-[0.2em] text-brand-strong; }
   .eyebrow::before { content: ""; @apply h-px w-6 bg-brand/60; }
   .h2 {
@@ -62,7 +62,9 @@ body {
 
 /* ---------- Scroll reveal: starts early, quick, small move ---------- */
 /* Only hidden when JavaScript runs (html.js), so the page is never blank without it. */
-html.js .reveal { opacity: 0; transform: translateY(10px); transition: opacity .45s ease-out, transform .55s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+html.js .reveal { opacity: 0; transform: translateY(8px); transition: opacity .3s ease-out, transform .4s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+/* already on screen when the page opens (or after a jump to a #link): shown at once, no fade */
+html.js .reveal.instant { transition: none; }
 html.js .reveal.in { opacity: 1; transform: none; }
 
 select.field { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235a6170' stroke-width='1.6'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }

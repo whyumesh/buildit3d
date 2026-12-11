@@ -33,7 +33,7 @@ export default function HowItWorks() {
           <span aria-hidden className="absolute left-6 top-6 hidden h-0.5 w-[calc(100%-3rem)] bg-line md:block" />
           <span ref={line} aria-hidden className="absolute left-6 top-6 hidden h-0.5 w-[calc(100%-3rem)] origin-left bg-gradient-to-r from-brand to-sky-400 transition-transform duration-150 md:block" style={{ transform: "scaleX(0)" }} />
           {STEPS.map(({ icon: Icon, t, d }, i) => (
-            <li key={t} className="reveal relative flex gap-4 md:block" style={{ ["--d" as string]: `${i * 70}ms` }}>
+            <li key={t} className="reveal relative flex gap-4 md:block" style={{ ["--d" as string]: `${Math.min(i, 2) * 50}ms` }}>
               <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3),0_12px_28px_-10px_rgba(19,153,236,0.8)] ring-4 ring-white">
                 <Icon className="h-5 w-5" />
               </span>

@@ -4,7 +4,7 @@ import { REVIEWS, SHOP } from "../config";
 /** Four real Google reviews (exact words, first names), chosen by Soham. */
 export default function Reviews() {
   return (
-    <section id="reviews" className="scroll-mt-16">
+    <section id="reviews" className="scroll-mt-16 bg-soft">
       <div className="section">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="reveal">
@@ -21,7 +21,7 @@ export default function Reviews() {
 
         <ul className="no-scrollbar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:gap-5">
           {REVIEWS.map((r, i) => (
-            <li key={r.name} className="reveal w-[85%] shrink-0 snap-start sm:w-auto" style={{ ["--d" as string]: `${i * 60}ms` }}>
+            <li key={r.name} className="reveal w-[85%] shrink-0 snap-start sm:w-auto" style={{ ["--d" as string]: `${Math.min(i, 2) * 50}ms` }}>
               <figure className="card card-lift relative flex h-full flex-col p-6 sm:p-8">
                 <span aria-hidden className="pointer-events-none absolute right-6 top-2 font-display text-[88px] font-extrabold leading-none text-brand/10">“</span>
                 <span className="flex" role="img" aria-label="5 out of 5 stars">{[0, 1, 2, 3, 4].map((k) => <Star key={k} className="h-4 w-4 fill-amber-400 text-amber-400" />)}</span>

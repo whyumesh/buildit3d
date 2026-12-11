@@ -14,15 +14,25 @@ const Hero3D = lazy(() => import("./components/Hero3D"));
 
 const HELLO = "Hi Buildit3D, I want to get something 3D printed.";
 
-/** Fade sections in as they arrive: starts before they enter the screen, so nothing is caught half-faded. */
+/**
+ * Fade sections in as they arrive. They start while still well below the screen (30% of a screen early), so
+ * nothing is caught half-faded; anything already on screen at load or after a jump to a #link shows at once.
+ */
 function useReveal() {
   useEffect(() => {
+    const showInView = () =>
+      document.querySelectorAll(".reveal:not(.in)").forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight * 1.1) el.classList.add("instant", "in");
+      });
+    showInView();
     const io = new IntersectionObserver(
       (es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))),
-      { rootMargin: "0px 0px 12% 0px", threshold: 0 },
+      { rootMargin: "0px 0px 30% 0px", threshold: 0 },
     );
     document.querySelectorAll(".reveal:not(.in)").forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    window.addEventListener("load", showInView);
+    window.addEventListener("hashchange", showInView);
+    return () => { io.disconnect(); window.removeEventListener("load", showInView); window.removeEventListener("hashchange", showInView); };
   });
 }
 

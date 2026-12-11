@@ -22,13 +22,13 @@ export const SHOP = {
   instagramHandle: "@build_it3d",
 };
 
-// Real Google reviews, chosen by Soham (2026-12-10). Words are the reviewers' own; "…" marks a cut.
-// First names only. Do not edit the wording.
+// Real Google reviews, chosen by Soham (2026-12-10). Each quote is complete sentences that follow each other in
+// the original review, word for word (Gayatri's is her whole review, spelling kept). First names only. Do not edit.
 export const REVIEWS = [
-  { name: "Vinod", about: "Custom truck model", text: "The final model turned out even better than I had expected. … my son absolutely loved it. … They were patient and willing to go through multiple iterations to get the design right." },
+  { name: "Vinod", about: "Custom truck model", text: "The final model turned out even better than I had expected. The detailing and overall finish were very satisfying, and most importantly, my son absolutely loved it." },
   { name: "Charvi", about: "Final-year project", text: "Went to them for my final year project and I didn't know much about 3D printing they helped me choose the correct dimensions, very prompt response, very helpful and reasonable price, would definitely recommend!" },
-  { name: "Suveer", about: "Custom print", text: "Literally delivered pure perfection in 1-2 days. … You can tell they actually care about getting the details right instead of just rushing prints out the door." },
-  { name: "Gayatri", about: "Gift for her son", text: "Loved this 3D printed gift I purchased for my son … Most recommended 3D printing service in Thane." },
+  { name: "Suveer", about: "Custom print", text: "Buildit3D is genuinely top-tier. Easily some of the cleanest, most reliable work you're going to find around." },
+  { name: "Gayatri", about: "Gift for her son", text: "Loved this 3D printed gift I purchased for my son and Builidit3D team delivered to me in quick time. Most recommended 3D printing service in Thane." },
 ];
 
 export const telLink = `tel:+${SHOP.phoneIntl}`;
@@ -56,14 +56,24 @@ export type GalleryItem = {
   /** Photo in client/public/gallery/. null shows a placeholder tile. */
   image: string | null;
   tag: "Gift" | "College project" | "Useful part";
+  /** Where to anchor the photo when a card crops it (CSS object-position). Default: centre. */
+  focus?: string;
+};
+
+// Real pixel width of each photo's largest file (files: name.webp, name-600.webp, name-300.webp).
+// Some originals from the Maps listing are small; they are never upscaled.
+export const PHOTO_PX: Record<string, number> = {
+  "cactus-planter": 960, "drone-casing": 1200, "floor-plan": 1200, ganesha: 1200, hanuman: 900, heart: 1200,
+  "name-sign": 1200, "number-plates": 899, "pen-holder": 1200, "robot-arm": 720, "robot-car": 1200, sheep: 1200,
+  "storage-boxes": 1132,
 };
 
 // Real prints from the shop (photos from our Google Maps listing, 2026-11-25). Soham sets each "from ₹" price.
-const g = (title: string, caption: string, image: string, tag: GalleryItem["tag"]): GalleryItem =>
-  ({ title, caption, image, tag, priceFrom: null });
+const g = (title: string, caption: string, image: string, tag: GalleryItem["tag"], focus?: string): GalleryItem =>
+  ({ title, caption, image, tag, focus, priceFrom: null });
 
 export const GALLERY: GalleryItem[] = [
-  g("Ganesha bust", "Fine detail in white. A gift people keep for years.", "/gallery/ganesha.webp", "Gift"),
+  g("Ganesha bust", "Fine detail in white. A gift people keep for years.", "/gallery/ganesha.webp", "Gift", "50% 6%"), // keep the crown in view
   g("Hanuman figure", "Detailed idol, finished to look like stone.", "/gallery/hanuman.webp", "Gift"),
   g("Name sign", "Any name, any colour, for a desk or a door.", "/gallery/name-sign.webp", "Gift"),
   g("Heart", "A soft-textured heart, made as a gift.", "/gallery/heart.webp", "Gift"),

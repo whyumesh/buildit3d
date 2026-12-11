@@ -21,7 +21,7 @@ export default function WhatWePrint() {
         </div>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {GROUPS.map(({ icon: Icon, h, items }, i) => (
-            <div key={h} className="reveal" style={{ ["--d" as string]: `${i * 70}ms` }}>
+            <div key={h} className="reveal" style={{ ["--d" as string]: `${Math.min(i, 2) * 50}ms` }}>
             <div className="card card-lift h-full p-7">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-soft to-white text-brand ring-1 ring-brand/15"><Icon className="h-6 w-6" /></span>
               <h3 className="mt-5 font-display text-xl font-bold tracking-tight">{h}</h3>
