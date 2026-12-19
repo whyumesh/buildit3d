@@ -3,8 +3,10 @@
   const SETTINGS = {
     handling: 100, machinePerHour: 48, markup: 2.2, minimum: 350, rangeUp: 1.25, roundTo: 10,
     materials: { PLA: { density: 1.24, perGram: 1.0 }, PETG: { density: 1.27, perGram: 1.2 }, ABS: { density: 1.04, perGram: 1.2 } },
-    shellMm: 1.0, infill: 0.15, supportFactor: 1.10, gramsPerHour: 12, gramsPerHourBig: 35,
-    warmupHours: 0.25, layerMm: 0.2, minSecondsPerLayer: 8, bed: [256, 256, 256]
+    // Grams and hours tuned 2026-12-20 on 23 real Bambu Studio slices of past jobs (back-test report in the shop folder):
+    // supportFactor 1.10 -> 1.0, gramsPerHour 12 -> 8, gramsPerHourBig 35 -> 30, rateSlope 0.04 -> 0.55, warmupHours 0.25 -> 0.
+    shellMm: 1.0, infill: 0.15, supportFactor: 1.0, gramsPerHour: 8, gramsPerHourBig: 30, rateSlope: 0.55,
+    warmupHours: 0, layerMm: 0.2, minSecondsPerLayer: 8, bed: [256, 256, 256]
   };
   function parseSTL(buf) {
     const dv = new DataView(buf);
@@ -40,8 +42,10 @@
     const printedCm3 = (shell + (m.volumeMm3 - shell) * s.infill) / 1000 * s.supportFactor;
     const grams = printedCm3 * mat.density;
     const layers = Math.min(...m.size) > 0 ? m.size[2] / s.layerMm : 0;
-    const rate = Math.min(s.gramsPerHourBig, s.gramsPerHour + 0.04 * grams);
-    const hours = Math.max(s.warmupHours + grams / rate, layers * s.minSecondsPerLayer / 3600);
+    // Copies print together on one plate: speed and the minimum layer time count for the whole batch, not per copy.
+    const batchGrams = grams * qty;
+    const rate = Math.min(s.gramsPerHourBig, s.gramsPerHour + s.rateSlope * batchGrams);
+    const hours = Math.max(s.warmupHours + batchGrams / rate, layers * s.minSecondsPerLayer / 3600) / qty;
     const cost = s.handling + hours * s.machinePerHour + grams * mat.perGram;
     const each = cost * s.markup;
     const total = Math.max(s.minimum, (each - s.handling * (s.markup - 1)) * qty + s.handling * (s.markup - 1));
