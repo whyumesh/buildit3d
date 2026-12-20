@@ -35,13 +35,16 @@ export async function loadModel(file: File): Promise<{ geometry: THREE.BufferGeo
   const bb = geom.boundingBox!;
   const size = new THREE.Vector3();
   bb.getSize(size);
-  const { volumeMm3, areaMm2 } = measure(geom.attributes.position.array as Float32Array);
+  const { volumeMm3, areaMm2, overhangMm2, overhangHeightMm3 } = measure(geom.attributes.position.array as Float32Array);
   // sit the model on the bed, centred
   geom.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, -bb.min.z);
   geom.computeVertexNormals();
   return {
     geometry: geom,
-    info: { volumeCm3: volumeMm3 / 1000, areaCm2: areaMm2 / 100, size: [size.x, size.y, size.z] },
+    info: {
+      volumeCm3: volumeMm3 / 1000, areaCm2: areaMm2 / 100, size: [size.x, size.y, size.z],
+      overhangCm2: overhangMm2 / 100, overhangHeightCm3: overhangHeightMm3 / 1000,
+    },
   };
 }
 
