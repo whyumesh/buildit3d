@@ -6,7 +6,8 @@
 (function (root) {
   const SETTINGS = {
     // money (printshop.json)
-    handling: 100, machinePerHour: 40, failure: 0.20, margin: 0.40, minimum: 350, rangeUp: 1.5, roundTo: 50,
+    handling: 100, machinePerHour: 40, failure: 0.20, margin: 0.40, minimum: 200,   // website-only minimum (Soham 2026-12-20); shop quotes keep printshop.json's Rs 350
+    rangeUp: 1.5, roundTo: 50,
     materials: {   // perGram = Rs/kg / 1000, ABS includes the 30% slow-spool markup
       PLA: { density: 1.24, perGram: 0.65 }, PETG: { density: 1.27, perGram: 1.10 }, ABS: { density: 1.04, perGram: 1.508 } },
     // grams: walls + 15% infill, plus supports under overhangs (> 45 degrees)
